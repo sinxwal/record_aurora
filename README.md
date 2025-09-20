@@ -1,3 +1,3 @@
-# record Windows
+# record AuroraOS
 
-Windows specific implementation for record package called by record_platform_interface.
+AuroraOS specific implementation for record package called by record_platform_interface.
