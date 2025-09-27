@@ -8,6 +8,8 @@
 #include <QStandardPaths>
 #include <QFile>
 
+#include <cmath>
+
 #include <qendian.h>
 
 #include "audiorecorder.h"
@@ -32,7 +34,7 @@ QAudioDeviceInfo getInputAudioDevice(const QString& name) {
 }
 }  // namespace
 
-const static qreal s_minimalAmplitude = 0.05;
+const static qreal s_minimalAmplitude = 0.00;
 
 namespace AudioBufferExtension {
 
@@ -364,7 +366,11 @@ void AudioRecorder::onRecordError(QMediaRecorder::Error errorMsg) {
  */
 void AudioRecorder::onProbeRecieved(QAudioBuffer buffer) {
 
-  m_currentLevel = AudioBufferExtension::calculateAmplitude(buffer);
+  int maxSample = -160;
+  
+  qreal currentLevel = AudioBufferExtension::calculateAmplitude(buffer);
+
+  m_currentLevel = 20 * std::log10(currentLevel);
 
   if ( m_currentLevel > m_maxLevel) {
     m_maxLevel = m_currentLevel;

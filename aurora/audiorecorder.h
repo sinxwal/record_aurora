@@ -68,8 +68,8 @@ class AudioRecorder : public QObject {
     QAudioRecorder *m_audioRecorder = nullptr;
     QAudioProbe *m_probe = nullptr;
 
-    qreal m_currentLevel;
-    qreal m_maxLevel;
+    qreal m_currentLevel = -160;
+    qreal m_maxLevel = -160;
 
     std::string m_recordingPath;
 
