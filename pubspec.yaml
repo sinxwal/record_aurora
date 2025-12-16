@@ -1,6 +1,6 @@
 name: record_aurora
 description: Aurora specific implementation for record package called by record_platform_interface.
-version: 1.0.5
+version: 0.0.1
 homepage: https://github.com/llfbandit/record/tree/master/record_windows
 
 environment:
