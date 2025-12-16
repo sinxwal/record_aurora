@@ -1,6 +1,6 @@
 name: record_aurora
 description: Aurora specific implementation for record package called by record_platform_interface.
-version: 0.0.1
+version: 0.0.2
 homepage: https://github.com/llfbandit/record/tree/master/record_windows
 
 environment:
@@ -14,7 +14,7 @@ dependencies:
   record_platform_interface: ^1.2.0
 
 dev_dependencies:
-  flutter_lints: ^4.0.0
+  # flutter_lints: any
 
 flutter:
   plugin:
@@ -22,3 +22,5 @@ flutter:
     platforms:
       aurora:
         pluginClass: RecordAuroraPlugin
+      permissions:
+        - Microphone

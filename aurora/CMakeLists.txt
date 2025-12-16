@@ -16,8 +16,6 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 find_package(PkgConfig REQUIRED)
 find_package(Qt5 COMPONENTS Core Multimedia REQUIRED)
 
-pkg_check_modules(FlutterEmbedder REQUIRED IMPORTED_TARGET flutter-embedder)
-
 add_library(${PLUGIN_NAME} SHARED 
     audiorecorder.cpp
     audiorecorder.h
@@ -27,8 +25,7 @@ add_library(${PLUGIN_NAME} SHARED
 )
 
 set_target_properties(${PLUGIN_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden AUTOMOC ON)
-
-target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::FlutterEmbedder)
+target_link_libraries(${PLUGIN_NAME} PRIVATE aurora_embedder::aurora_embedder)
 target_link_libraries(${PLUGIN_NAME} PUBLIC  Qt5::Core Qt5::Multimedia)
 
 target_include_directories(${PLUGIN_NAME} PUBLIC 
