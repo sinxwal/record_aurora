@@ -5,11 +5,11 @@
 #ifndef FLUTTER_PLUGIN_RECOR_AURORA_PLUGIN_H
 #define FLUTTER_PLUGIN_RECOR_AURORA_PLUGIN_H
 
-#include <flutter/basic_plugin.h>
-#include <flutter/event_channel.h>
-#include <flutter/method_channel.h>
-#include <flutter/event_sink.h>
-#include <flutter/event_stream_handler_functions.h>
+#include <client_wrapper/basic_plugin.h>
+#include <client_wrapper/event_channel.h>
+#include <client_wrapper/method_channel.h>
+#include <client_wrapper/event_sink.h>
+#include <client_wrapper/event_stream_handler_functions.h>
 
 #include <record_aurora/record_aurora_plugin.h>
 

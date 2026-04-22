@@ -14,7 +14,10 @@ set(CMAKE_CXX_FLAGS "-Wall -Wextra -Wno-psabi")
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 
 find_package(PkgConfig REQUIRED)
-find_package(Qt5 COMPONENTS Core Multimedia REQUIRED)
+pkg_check_modules(PULSE_SIMPLE REQUIRED IMPORTED_TARGET libpulse-simple)
+pkg_check_modules(OGG REQUIRED IMPORTED_TARGET ogg)
+pkg_check_modules(OPUS REQUIRED IMPORTED_TARGET opus)
+pkg_check_modules(VO_AACENC REQUIRED IMPORTED_TARGET vo-aacenc)
 
 add_library(${PLUGIN_NAME} SHARED 
     audiorecorder.cpp
@@ -24,9 +27,19 @@ add_library(${PLUGIN_NAME} SHARED
     record_aurora_plugin.cpp
 )
 
-set_target_properties(${PLUGIN_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden AUTOMOC ON)
+set_target_properties(${PLUGIN_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden)
 target_link_libraries(${PLUGIN_NAME} PRIVATE aurora_embedder::aurora_embedder)
-target_link_libraries(${PLUGIN_NAME} PUBLIC  Qt5::Core Qt5::Multimedia)
+target_link_libraries(${PLUGIN_NAME} PUBLIC
+    PkgConfig::PULSE_SIMPLE
+    PkgConfig::OGG
+    PkgConfig::OPUS
+    PkgConfig::VO_AACENC
+)
+
+# Add client_wrapper source.
+include(AuroraClientWrapper)
+ADD_CLIENT_WRAPPER_SOURCE(${PLUGIN_NAME})
+target_include_directories(${PLUGIN_NAME} PUBLIC ${AURORA_CLIENT_WRAPPER_MODULE_DIR}/include)
 
 target_include_directories(${PLUGIN_NAME} PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -34,4 +47,3 @@ target_include_directories(${PLUGIN_NAME} PUBLIC
 )
 
 target_compile_definitions(${PLUGIN_NAME} PRIVATE PLUGIN_IMPL)
-

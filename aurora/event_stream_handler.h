@@ -1,11 +1,11 @@
 #pragma once
 
-#include <flutter/event_channel.h>
-#include <flutter/encodable_value.h>
+#include <client_wrapper/event_channel.h>
+#include <client_wrapper/encodable_value.h>
 
 #include <mutex>
 
-using namespace flutter;
+using namespace cw;
 
 template <typename T = EncodableValue>
 class EventStreamHandler : public StreamHandler<T> {

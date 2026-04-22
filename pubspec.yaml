@@ -4,8 +4,10 @@ version: 0.0.2
 homepage: https://github.com/llfbandit/record/tree/master/record_windows
 
 environment:
-  sdk: ^3.3.0
-  flutter: ">=3.16.0"
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+resolution: workspace
 
 dependencies:
   flutter:
@@ -21,6 +23,16 @@ flutter:
     implements: record
     platforms:
       aurora:
-        pluginClass: RecordAuroraPlugin
-      permissions:
-        - Microphone
+        pluginEntryPointHeader: record_aurora_plugin.h
+        pluginEntryPoint: RecordAuroraPluginRegister
+        buildRequires:
+          - pkgconfig(libpulse-simple)
+          - pkgconfig(ogg)
+          - pkgconfig(opus)
+          - pkgconfig(vo-aacenc)
+        permissions:
+          - Microphone
+          - Internet
+          - UserDirs
+aurora:
+  aurora_specific_package: true

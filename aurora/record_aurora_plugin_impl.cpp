@@ -2,7 +2,9 @@
  * SPDX-FileCopyrightText: Copyright 2024 Open Mobile Platform LLC <community@omp.ru>
  * SPDX-License-Identifier: BSD-3-Clause
  */
-#include <flutter/flutter_aurora.h>
+#include <client_wrapper/basic_plugin.h>
+#include <client_wrapper/plugin_registrar.h>
+#include <client_wrapper/standard_method_codec.h>
 
 #include "record_aurora_plugin_impl.h"
 #include "event_stream_handler.h"
@@ -151,18 +153,10 @@ RecordAuroraPlugin::Impl::Result RecordAuroraPlugin::Impl::onListInputDevicesMet
 
     flutter::EncodableList devicesList;
 
-    const auto devices = QAudioDeviceInfo::availableDevices(QAudio::AudioInput);
-
-    for (int i = 0; i < devices.size(); ++i) {
-        const auto name = devices.at(i).deviceName();
-
-        std::cerr << (name.toStdString()) << "\n";
-
-        devicesList.push_back(flutter::EncodableMap({
-            {flutter::EncodableValue("id"), flutter::EncodableValue(name.toStdString())},
-            {flutter::EncodableValue("label"), flutter::EncodableValue(name.toStdString())}
-        }));
-    }
+    devicesList.push_back(flutter::EncodableMap({
+        {flutter::EncodableValue("id"), flutter::EncodableValue("default")},
+        {flutter::EncodableValue("label"), flutter::EncodableValue("Default PulseAudio input")}
+    }));
 
   return Result(devicesList);
 }
@@ -188,8 +182,8 @@ RecordAuroraPlugin::Impl::Result RecordAuroraPlugin::Impl::onIsEncoderSupported(
 
     auto audioEncoder = record_aurora::AudioEncoder();
 
-    if (*encoder == audioEncoder.opus) return Result(true); 
-    if (*encoder == audioEncoder.flac) return Result(true); 
+    if (*encoder == audioEncoder.aacLc) return Result(true);
+    if (*encoder == audioEncoder.opus) return Result(true);
     if (*encoder == audioEncoder.pcm16bits) return Result(true); 
     if (*encoder == audioEncoder.wav) return Result(true); 
 
@@ -357,14 +351,14 @@ void RecordAuroraPlugin::Impl::InitializeRecorder(const std::string& recorder_id
     // Record stream event channel
     auto eventRecordChannel = std::make_unique<flutter::EventChannel<flutter::EncodableValue>>(
         registrar_->messenger(), "com.llfbandit.record/eventsRecord/" + recorder_id,
-        &StandardMethodCodec::GetInstance());
+        &flutter::StandardMethodCodec::GetInstance());
 
     auto eventRecordHandler = new EventStreamHandler<>();
     std::unique_ptr<flutter::StreamHandler<flutter::EncodableValue>> pRecordEventHandler{static_cast<flutter::StreamHandler<flutter::EncodableValue>*>(eventRecordHandler)};
     eventRecordChannel->SetStreamHandler(std::move(pRecordEventHandler));
 
     auto recorder = std::make_unique<AudioRecorder>(
-        recorder_id, 
+        recorder_id,
         eventHandler,
         eventRecordHandler
     );
