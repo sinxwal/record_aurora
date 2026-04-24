@@ -34,5 +34,7 @@ flutter:
           - Microphone
           - Internet
           - UserDirs
+        requiresExclude:
+          - vo-aacenc
 aurora:
   aurora_specific_package: true
