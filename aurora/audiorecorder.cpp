@@ -208,6 +208,7 @@ void AudioRecorder::pause() {
   std::cerr << "AudioRecorder::pause" << std::endl;
   if (!m_recording) return;
   m_paused = true;
+  m_currentLevel = -160.0;
   emitState(kPauseState);
 }
 
@@ -330,15 +331,14 @@ void AudioRecorder::runPcmRecorder(const std::string& encoder, const std::string
   uint32_t dataSize = 0;
 
   while (!m_stopRequested) {
-    if (m_paused) {
-      std::this_thread::sleep_for(std::chrono::milliseconds(20));
-      continue;
-    }
-
     if (pa_simple_read(pulse, buffer.data(), buffer.size() * sizeof(int16_t), &error) < 0) {
       std::cerr << "AudioRecorder::runPcmRecorder pa_simple_read failed: "
                 << pa_strerror(error) << std::endl;
       break;
+    }
+
+    if (m_paused) {
+      continue;
     }
 
     updateLevels(buffer, m_currentLevel, m_maxLevel);
@@ -359,7 +359,9 @@ void AudioRecorder::runPcmRecorder(const std::string& encoder, const std::string
   }
 
   m_recording = false;
-  emitState(kStopState);
+  if (!m_stopRequested) {
+    emitState(kStopState);
+  }
 }
 
 void AudioRecorder::runOggOpusRecorder(const std::string& path) {
@@ -433,15 +435,15 @@ void AudioRecorder::runOggOpusRecorder(const std::string& path) {
     if (m_stopRequested) {
       break;
     }
-    if (m_paused) {
-      std::this_thread::sleep_for(std::chrono::milliseconds(20));
-      continue;
-    }
 
     if (pa_simple_read(pulse, pcm.data(), pcm.size() * sizeof(int16_t), &pulseError) < 0) {
       std::cerr << "AudioRecorder::runOggOpusRecorder pa_simple_read failed: "
                 << pa_strerror(pulseError) << std::endl;
       break;
+    }
+
+    if (m_paused) {
+      continue;
     }
 
     updateLevels(pcm, m_currentLevel, m_maxLevel);
@@ -490,7 +492,9 @@ void AudioRecorder::runOggOpusRecorder(const std::string& path) {
   }
 
   m_recording = false;
-  emitState(kStopState);
+  if (!m_stopRequested) {
+    emitState(kStopState);
+  }
 }
 
 void AudioRecorder::runAdtsAacRecorder(const std::string& path) {
@@ -579,15 +583,14 @@ void AudioRecorder::runAdtsAacRecorder(const std::string& path) {
   std::vector<unsigned char> encoded(kAacMaxPacketBytes);
 
   while (!m_stopRequested) {
-    if (m_paused) {
-      std::this_thread::sleep_for(std::chrono::milliseconds(20));
-      continue;
-    }
-
     if (pa_simple_read(pulse, pcm.data(), pcm.size() * sizeof(int16_t), &pulseError) < 0) {
       std::cerr << "AudioRecorder::runAdtsAacRecorder pa_simple_read failed: "
                 << pa_strerror(pulseError) << std::endl;
       break;
+    }
+
+    if (m_paused) {
+      continue;
     }
 
     updateLevels(pcm, m_currentLevel, m_maxLevel);
@@ -630,10 +633,13 @@ void AudioRecorder::runAdtsAacRecorder(const std::string& path) {
   }
 
   m_recording = false;
-  emitState(kStopState);
+  if (!m_stopRequested) {
+    emitState(kStopState);
+  }
 }
 
 void AudioRecorder::stopRecorder() {
+  const bool wasActive = m_recording || m_paused;
   m_stopRequested = true;
   if (m_recordThread.joinable()) {
     m_recordThread.join();
@@ -641,6 +647,9 @@ void AudioRecorder::stopRecorder() {
   m_paused = false;
   m_stopRequested = false;
   m_cancelOnStop = false;
+  if (wasActive) {
+    emitState(kStopState);
+  }
 }
 
 void AudioRecorder::emitState(int32_t state) {
