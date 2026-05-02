@@ -1,0 +1,14 @@
+# This file will be recreated at the next build. To avoid this, delete this line.
+
+[Desktop Entry]
+Type=Application
+Name=record_aurora_example
+Comment=Aurora recorder demo for manual validation of the record_aurora backend.
+Icon=com.llfbandit.record_aurora_example
+Exec=/usr/bin/com.llfbandit.record_aurora_example
+X-Nemo-Application-Type=silica-qt5
+
+[X-Application]
+Permissions=Microphone;Internet;UserDirs;DeviceInfo;RemovableMedia
+OrganizationName=com.llfbandit
+ApplicationName=record_aurora_example
