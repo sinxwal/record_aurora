@@ -28,7 +28,6 @@ add_library(${PLUGIN_NAME} SHARED
 )
 
 set_target_properties(${PLUGIN_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden)
-target_link_libraries(${PLUGIN_NAME} PRIVATE aurora_embedder::aurora_embedder)
 target_link_libraries(${PLUGIN_NAME} PUBLIC
     PkgConfig::PULSE_SIMPLE
     PkgConfig::OGG
